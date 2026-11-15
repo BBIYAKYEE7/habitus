@@ -99,14 +99,16 @@ const translations = {
 function MainPage() {
   const navigate = useNavigate();
   const sectionIds = useMemo(() => ['about', 'sessions', 'concerts', 'apply'], []);
-  const snapOrder = useMemo(() => ['hero', ...sectionIds], [sectionIds]);
+  const snapOrder = useMemo(() => ['hero', ...sectionIds, 'contact'], [sectionIds]);
   const [activeId, setActiveId] = useState('about');
   const [expandedSession, setExpandedSession] = useState(null);
   // 팝업 안 뜨도록 기본 상태를 false로 지정
   const [showRecruitPopup, setShowRecruitPopup] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const [lang, setLang] = useState(() => localStorage.getItem('lang') || 'ko');
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
+  const [isScrolling, setIsScrolling] = useState(false);
   
   const t = translations[lang];
 
@@ -114,10 +116,10 @@ function MainPage() {
     setExpandedSession(expandedSession === session ? null : session);
   };
 
-  const toggleLang = () => {
-    const newLang = lang === 'ko' ? 'en' : 'ko';
+  const changeLang = (newLang) => {
     setLang(newLang);
     localStorage.setItem('lang', newLang);
+    setLangDropdownOpen(false);
   };
 
   const toggleTheme = () => {
@@ -157,6 +159,41 @@ function MainPage() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const handleWheel = (e) => {
+      if (isScrolling) return;
+
+      const all = snapOrder.map((id) => document.getElementById(id)).filter(Boolean);
+      const currentIndex = all.findIndex((el) => Math.abs(el.getBoundingClientRect().top) < 100);
+      const nextIndex = e.deltaY > 0 ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= 0 && nextIndex < all.length) {
+        e.preventDefault();
+        setIsScrolling(true);
+        const nextEl = all[nextIndex];
+        nextEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => setIsScrolling(false), 800);
+      }
+    };
+
+    document.addEventListener('wheel', handleWheel, { passive: false });
+    return () => document.removeEventListener('wheel', handleWheel);
+  }, [snapOrder, isScrolling]);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      const langDropdown = document.querySelector('.LangDropdown');
+      if (langDropdown && !langDropdown.contains(e.target)) {
+        setLangDropdownOpen(false);
+      }
+    };
+
+    if (langDropdownOpen) {
+      document.addEventListener('click', handleClickOutside);
+    }
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, [langDropdownOpen]);
+
   const scrollTo = (id) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -195,12 +232,54 @@ function MainPage() {
 
           {/* Settings Buttons */}
           <div className="SettingsBar">
-            <button className="SettingsBtn" onClick={toggleLang} aria-label="언어 변경">
-              {lang === 'ko' ? 'EN' : '한'}
-            </button>
-            <button className="SettingsBtn" onClick={toggleTheme} aria-label="테마 변경">
-              {theme === 'dark' ? '☀️' : '🌙'}
-            </button>
+            {/* Language Dropdown */}
+            <div className={`LangDropdown ${langDropdownOpen ? 'is-open' : ''}`}>
+              <button 
+                className="LangDropdownBtn"
+                onClick={() => setLangDropdownOpen(!langDropdownOpen)}
+                aria-label="언어 선택"
+                aria-haspopup="menu"
+                aria-expanded={langDropdownOpen}
+              >
+                {lang === 'ko' ? '한' : 'EN'}
+              </button>
+              <div className="LangDropdownMenu" role="menu">
+                <button
+                  className={`LangDropdownItem ${lang === 'ko' ? 'is-active' : ''}`}
+                  onClick={() => changeLang('ko')}
+                  role="menuitem"
+                >
+                  한국어
+                </button>
+                <button
+                  className={`LangDropdownItem ${lang === 'en' ? 'is-active' : ''}`}
+                  onClick={() => changeLang('en')}
+                  role="menuitem"
+                >
+                  English
+                </button>
+              </div>
+            </div>
+
+            {/* Theme Toggle */}
+            <div className="SettingsToggle">
+              <button 
+                className={`SettingsBtn ${theme === 'dark' ? 'is-active' : ''}`}
+                onClick={() => theme !== 'dark' && toggleTheme()}
+                aria-label="다크 모드"
+                title="다크 모드"
+              >
+                🌙
+              </button>
+              <button 
+                className={`SettingsBtn ${theme === 'light' ? 'is-active' : ''}`}
+                onClick={() => theme !== 'light' && toggleTheme()}
+                aria-label="라이트 모드"
+                title="라이트 모드"
+              >
+                ☀️
+              </button>
+            </div>
           </div>
 
           {/* Mobile Hamburger Button */}
@@ -238,12 +317,48 @@ function MainPage() {
           
           {/* Mobile Settings */}
           <div className="MobileNav__settings">
-            <button className="SettingsBtn SettingsBtn--large" onClick={toggleLang}>
-              {lang === 'ko' ? 'English' : '한국어'}
-            </button>
-            <button className="SettingsBtn SettingsBtn--large" onClick={toggleTheme}>
-              {theme === 'dark' ? '☀️ Light' : '🌙 Dark'}
-            </button>
+            {/* Language Dropdown */}
+            <div className={`LangDropdown ${langDropdownOpen ? 'is-open' : ''}`}>
+              <button 
+                className="LangDropdownBtn"
+                onClick={() => setLangDropdownOpen(!langDropdownOpen)}
+                aria-label="언어 선택"
+              >
+                {lang === 'ko' ? '한' : 'EN'}
+              </button>
+              <div className="LangDropdownMenu" role="menu">
+                <button
+                  className={`LangDropdownItem ${lang === 'ko' ? 'is-active' : ''}`}
+                  onClick={() => changeLang('ko')}
+                  role="menuitem"
+                >
+                  한국어
+                </button>
+                <button
+                  className={`LangDropdownItem ${lang === 'en' ? 'is-active' : ''}`}
+                  onClick={() => changeLang('en')}
+                  role="menuitem"
+                >
+                  English
+                </button>
+              </div>
+            </div>
+
+            {/* Theme Toggle */}
+            <div className="SettingsToggle">
+              <button 
+                className={`SettingsBtn ${theme === 'dark' ? 'is-active' : ''}`}
+                onClick={() => theme !== 'dark' && toggleTheme()}
+              >
+                🌙
+              </button>
+              <button 
+                className={`SettingsBtn ${theme === 'light' ? 'is-active' : ''}`}
+                onClick={() => theme !== 'light' && toggleTheme()}
+              >
+                ☀️
+              </button>
+            </div>
           </div>
         </nav>
       </div>
@@ -420,7 +535,7 @@ function MainPage() {
           </div>
         </div>
         <div className="Footer__bottom">
-          <small>© {new Date().getFullYear()} HABITUS, KU Sejong</small>
+          <small>© {new Date().getFullYear()} HABITUS, Korea University Sejong Campus</small>
         </div>
       </footer>
 
