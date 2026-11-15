@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+'use client';
+import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 import recruitImg from './image/recurit.jpg';
-import './RecruitPage.css';
 
 const translations = {
   ko: {
@@ -108,15 +109,22 @@ const translations = {
   },
 };
 
+type Language = keyof typeof translations;
+
 function RecruitPage() {
-  const [lang] = useState(() => localStorage.getItem('lang') || 'ko');
+  const [lang, setLang] = useState<Language>('ko');
   const t = translations[lang];
+
+  useEffect(() => {
+    const storedLang = localStorage.getItem('lang');
+    if (storedLang === 'ko' || storedLang === 'en') setLang(storedLang);
+  }, []);
 
   return (
     <div className="recruit-page">
       <div className="recruit-container">
         <header className="recruit-header">
-          <Link to="/" className="back-btn">
+          <Link href="/" className="back-btn">
             {t.backBtn}
           </Link>
           <h1>{t.pageTitle}</h1>
@@ -134,7 +142,7 @@ function RecruitPage() {
 
           <div className="post-content">
             <div className="post-image-container">
-              <img src={recruitImg} alt={t.posterAlt} className="post-image" />
+              <Image src={recruitImg} alt={t.posterAlt} className="post-image" loading="eager" />
             </div>
 
             <div className="post-info">
@@ -270,7 +278,7 @@ function RecruitPage() {
         </article>
 
         <div className="recruit-footer">
-          <Link to="/" className="footer-link">{t.footerLink}</Link>
+          <Link href="/" className="footer-link">{t.footerLink}</Link>
         </div>
       </div>
     </div>

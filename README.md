@@ -8,8 +8,8 @@
 ---
 
 ## 🛠️ 기술 스택 및 환경
-* **Frontend:** React.js (Create React App 기반)
-* **Routing:** React Router DOM (Client-side Routing)
+* **Frontend:** Next.js App Router, React, TypeScript
+* **Routing:** Next.js App Router
 * **Deploy:** Vercel (master 브랜치 푸시 시 자동 배포)
 * **Media Storage:** Git LFS (Large File Storage) 연동 완료
 
@@ -17,11 +17,12 @@
 
 ## 📂 프로젝트 구조 및 핵심 소스코드 안내
 
-* `src/App.js`: 서비스 내 전체 클라이언트 사이드 라우팅 구조 정의 (Main, Setlist, ConcertInfo, Archive, Recruit)
-* `src/MainPage.js`: 메인 스크롤 인터랙션, 세션 멤버 아코디언, 다국어 및 테마 영속화(LocalStorage) 처리
-* `src/ArchivePage.js`: 정기공연 유튜브 영상 임베드 모달 및 미디어 검색 데이터 핸들링
-* `src/SetlistPage.js`: 2025 정기공연 셋리스트 애니메이션 슬라이더 및 카운트다운 타이머 로직
-* `src/ConcertPopup.js`: 메인 화면 진입 시 정기공연 정보 및 셋리스트 바로가기를 제공하는 팝업 모달
+* `app/`: 메인, 아카이브, 모집, 공연정보, 셋리스트 및 2026 페이지의 App Router 경로
+* `app/layout.tsx`: 공통 메타데이터와 전역 스타일 로딩
+* `src/MainPage.tsx`: 메인 스크롤 인터랙션, 세션 멤버 아코디언, 다국어 및 테마 영속화(LocalStorage) 처리
+* `src/ArchivePage.tsx`: 정기공연 유튜브 영상 임베드 모달 및 미디어 검색 데이터 핸들링
+* `src/SetlistPage.tsx`: 2025 정기공연 셋리스트 애니메이션 슬라이더 및 카운트다운 타이머 로직
+* `src/ConcertPopup.tsx`: 정기공연 정보 및 셋리스트 바로가기를 제공하는 팝업 모달
 * `vercel.json`: 외부 브라우저 및 환경에서 비디오 플레이백 오류를 방지하기 위한 커스텀 MIME 타입 헤더 및 URL 인코딩 설정
 
 ---
@@ -32,25 +33,28 @@
 git clone [https://github.com/BBIYAKYEE7/habitus.git](https://github.com/BBIYAKYEE7/habitus.git)
 cd habitus
 
-# 의존성 패키지 설치 (CRA 표준 사양)
+# 의존성 패키지 설치
 npm install
 
-# 로컬 개발 서버 구동 (기본 포트: localhost:3000)
-npm start
+# 로컬 Next.js 개발 서버 구동 (기본 주소: http://localhost:3000)
+npm run dev
 ```
 
 ---
 
 ## 🔍 프로젝션 빌드 및 검증
 
+* 프로덕션 빌드: `npm run build`
+* 로컬 프로덕션 서버: `npm start`
+* 테스트: `npm test`
 * ⚠️ 본 프로젝트는 Vercel에서 배포하고 있어 깃허브 커밋하면 수정사항이 바로 적용됩니다!
 
 ---
 
 ## ⚠️ 유지보수 및 운영 인수인계 주의사항
 	
-    * 1.	운영진 및 공고 정보 최신화: 기수가 변경되면 ConcertInfoPage.js와 RecruitPage.js에 하드코딩되어 있는 동아리 대표 연락처(010-3103-0435), 인스타그램 주소(@habitus_kus), 구글 폼 지원 링크 상수를 반드시 수정해야 합니다.
-	* 2.	모집 팝업 활성화: MainPage.js 내에 신입 부원 모집용 팝업 마크업과 로직이 주석 처리되어 있습니다. 차기 학기 모집 시 해당 구문의 주석을 해제하고 showRecruitPopup 기본 상태를 조절하여 즉시 재사용할 수 있습니다.
+    * 1.	운영진 및 공고 정보 최신화: 기수가 변경되면 `src/ConcertInfoPage.tsx`와 `src/RecruitPage.tsx`에 하드코딩되어 있는 동아리 대표 연락처(010-3103-0435), 인스타그램 주소(@habitus_kus), 구글 폼 지원 링크 상수를 반드시 수정해야 합니다.
+	* 2.	모집 팝업 활성화: `src/MainPage.tsx` 내에 신입 부원 모집용 팝업 마크업과 로직이 주석 처리되어 있습니다. 차기 학기 모집 시 해당 구문의 주석을 해제하고 `showRecruitPopup` 기본 상태를 조절하여 즉시 재사용할 수 있습니다.
 	* 3.	비디오 재생 헤더: vercel.json에 정의된 비디오 스트리밍 사양 헤더는 플레이백 예외를 방지하는 용도이므로 유지보수 시 임의로 변경하거나 삭제하지 마십시오.
 
 ---
@@ -60,7 +64,7 @@ HABITUS 내부 구성원(운영진 및 개발 부원)들을 위한 코드 기여
 * 자유로운 포크 및 머지 허용: 본 서비스의 기능 개선, 데이터 업데이트(공연 영상 및 신규 셋리스트 추가 등), 버그 수정이 필요할 경우 최초 개발자(김재윤)의 사전 허락이나 별도의 승인 없이 본 저장소를 자유롭게 Fork하여 수정할 수 있습니다.
 * 기여 가이드:
 	1.	본 레포지토리를 본인의 GitHub 계정으로 Fork합니다.
-	2.	Fork한 저장소에서 코드를 수정하고 로컬 빌드(npm run build) 테스트를 통과하는지 확인합니다.
+	2.	Fork한 저장소에서 코드를 수정하고 로컬 빌드(`npm run build`) 테스트를 통과하는지 확인합니다.
 	3.	원본 레포지토리의 master 브랜치를 향해 **Pull Request (PR)**를 보냅니다.
 	4.	동아리 내부 검토를 거쳐 전임자의 승인 없이도 부원들이 직접 머징(Merging)을 진행하여 프로덕션에 배포 및 반영하면 됩니다.
 

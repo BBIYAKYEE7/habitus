@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+'use client';
+import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 import posterImg from './image/poster.png';
 import poster2026 from './image/poster-2026.png';
 import { concert2026, sponsors2026 } from './winterConcert2026';
-import './ConcertInfoPage.css';
 
 const translations = {
   ko: {
@@ -58,12 +59,29 @@ const translations = {
   },
 };
 
-const ConcertInfoPage = ({ is2026 = false }) => {
-  const [lang] = useState(() => localStorage.getItem('lang') || 'ko');
+type Language = keyof typeof translations;
+type Sponsor = {
+  name: string;
+  category?: string;
+  area?: string;
+  link?: string;
+};
+
+interface ConcertInfoPageProps {
+  is2026?: boolean;
+}
+
+const ConcertInfoPage = ({ is2026 = false }: ConcertInfoPageProps) => {
+  const [lang, setLang] = useState<Language>('ko');
   const t = translations[lang];
 
+  useEffect(() => {
+    const storedLang = localStorage.getItem('lang');
+    if (storedLang === 'ko' || storedLang === 'en') setLang(storedLang);
+  }, []);
+
   const concert = concert2026[lang];
-  const previousSponsors = [
+  const previousSponsors: Sponsor[] = [
     { name: "블랙국밥", category: "한식", area: "조치원", link: "https://map.naver.com/p/search/%EB%B8%94%EB%9E%99%EA%B5%AD%EB%B0%A5%20%EC%84%B8%EC%A2%85%EC%A1%B0%EC%B9%98%EC%9B%90/place/2080268478?c=15.00,0,0,0,dh&isCorrectAnswer=true&placePath=/home?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202512012334&locale=ko&svcName=map_pcv5&searchText=%EB%B8%94%EB%9E%99%EA%B5%AD%EB%B0%A5%20%EC%84%B8%EC%A2%85%EC%A1%B0%EC%B9%98%EC%9B%90" },
     { name: "달달한 밤", category: "요리주점", area: "조치원", link: "https://map.naver.com/p/search/%EB%8B%AC%EB%8B%AC%ED%95%9C%20%EB%B0%A4%20%EC%84%B8%EC%A2%85%EC%A1%B0%EC%B9%98%EC%9B%90/place/1340599744?c=15.00,0,0,0,dh&isCorrectAnswer=true&placePath=/home?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202512012335&locale=ko&svcName=map_pcv5&searchText=%EB%8B%AC%EB%8B%AC%ED%95%9C%20%EB%B0%A4%20%EC%84%B8%EC%A2%85%EC%A1%B0%EC%B9%98%EC%9B%90" },
     { name: "CU세종고대점", category: "편의점", area: "조치원", link: "https://map.naver.com/p/search/CU%20%EC%84%B8%EC%A2%85%EA%B3%A0%EB%8C%80%EC%A0%90/place/1258943503?c=15.00,0,0,0,dh&isCorrectAnswer=true&placePath=/home?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202512012335&locale=ko&svcName=map_pcv5&searchText=CU%20%EC%84%B8%EC%A2%85%EA%B3%A0%EB%8C%80%EC%A0%90" },
@@ -103,7 +121,7 @@ const ConcertInfoPage = ({ is2026 = false }) => {
   })) : previousSponsors;
 
   // 링크로 리디렉션하는 함수
-  const redirectToLink = (sponsor) => {
+  const redirectToLink = (sponsor: Sponsor) => {
     if (sponsor.link) {
       window.open(sponsor.link, '_blank');
     }
@@ -115,14 +133,14 @@ const ConcertInfoPage = ({ is2026 = false }) => {
         <header className="concert-info-header">
           <h1>{is2026 ? `🎫 ${concert.title}` : t.title}</h1>
           <div className="header-buttons">
-            <Link to="/#concerts" className="back-button">{t.backBtn}</Link>
-            <Link to={is2026 ? concert2026.setlistPath : '/setlist'} className="setlist-button">{t.setlistBtn}</Link>
+            <Link href="/#concerts" className="back-button">{t.backBtn}</Link>
+            <Link href={is2026 ? concert2026.setlistPath : '/setlist'} className="setlist-button">{t.setlistBtn}</Link>
           </div>
         </header>
 
         <div className="concert-info-content">
           <div className="poster-section">
-            <img src={is2026 ? poster2026 : posterImg} alt={is2026 ? concert.title : t.poster} className="concert-poster" />
+            <Image src={is2026 ? poster2026 : posterImg} alt={is2026 ? concert.title : t.poster} className="concert-poster" loading="eager" />
           </div>
 
           <div className="event-details">

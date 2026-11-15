@@ -1,17 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+'use client';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import bannerImg from './image/banner.png';
-import recruitImg from './image/recurit.jpg';
+//import recruitImg from './image/recurit.jpg';
 import posterImg from './image/poster.png';
 import poster2026 from './image/poster-2026.png';
 import { concert2026 } from './winterConcert2026';
-import './App.css';
 
 // 세션별 멤버 데이터
 const sessionMembers = {
   vocal: ['김경렬', '김범준', '윤주빈', '맹지은', '변준영'],
   guitar: ['김경렬', '김도담', '변준영', '류희민', '박현민'],
-  bass: ['현민아', '김도담', '김구현'],
+  bass: ['김도담', '김구현'],
   drum: ['김경렬', '김범준', '맹지은'],
   keyboard: ['김도담', '윤주빈', '최정민'],
 };
@@ -96,27 +97,38 @@ const translations = {
   },
 };
 
+type Language = keyof typeof translations;
+type SectionId = keyof typeof translations.ko.nav;
+type Session = keyof typeof sessionMembers;
+type Theme = 'dark' | 'light';
+
 function MainPage() {
-  const navigate = useNavigate();
-  const sectionIds = useMemo(() => ['about', 'sessions', 'concerts', 'apply'], []);
+  const sectionIds = useMemo<SectionId[]>(() => ['about', 'sessions', 'concerts', 'apply'], []);
   const snapOrder = useMemo(() => ['hero', ...sectionIds, 'contact'], [sectionIds]);
   const [activeId, setActiveId] = useState('about');
-  const [expandedSession, setExpandedSession] = useState(null);
+  const [expandedSession, setExpandedSession] = useState<Session | null>(null);
   // 팝업 안 뜨도록 기본 상태를 false로 지정
   const [showRecruitPopup, setShowRecruitPopup] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
-  const [lang, setLang] = useState(() => localStorage.getItem('lang') || 'ko');
-  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
+  const [lang, setLang] = useState<Language>('ko');
+  const [theme, setTheme] = useState<Theme>('dark');
   const [isScrolling, setIsScrolling] = useState(false);
   
   const t = translations[lang];
 
-  const toggleSession = (session) => {
+  useEffect(() => {
+    const storedLang = localStorage.getItem('lang');
+    const storedTheme = localStorage.getItem('theme');
+    if (storedLang === 'ko' || storedLang === 'en') setLang(storedLang);
+    if (storedTheme === 'dark' || storedTheme === 'light') setTheme(storedTheme);
+  }, []);
+
+  const toggleSession = (session: Session) => {
     setExpandedSession(expandedSession === session ? null : session);
   };
 
-  const changeLang = (newLang) => {
+  const changeLang = (newLang: Language) => {
     setLang(newLang);
     localStorage.setItem('lang', newLang);
     setLangDropdownOpen(false);
@@ -160,10 +172,12 @@ function MainPage() {
   }, []);
 
   useEffect(() => {
-    const handleWheel = (e) => {
+    const handleWheel = (e: WheelEvent) => {
       if (isScrolling) return;
 
-      const all = snapOrder.map((id) => document.getElementById(id)).filter(Boolean);
+      const all = snapOrder
+        .map((id) => document.getElementById(id))
+        .filter((element): element is HTMLElement => element !== null);
       const currentIndex = all.findIndex((el) => Math.abs(el.getBoundingClientRect().top) < 100);
       const nextIndex = e.deltaY > 0 ? currentIndex + 1 : currentIndex - 1;
 
@@ -181,9 +195,9 @@ function MainPage() {
   }, [snapOrder, isScrolling]);
 
   useEffect(() => {
-    const handleClickOutside = (e) => {
+    const handleClickOutside = (e: MouseEvent) => {
       const langDropdown = document.querySelector('.LangDropdown');
-      if (langDropdown && !langDropdown.contains(e.target)) {
+      if (langDropdown && e.target instanceof Node && !langDropdown.contains(e.target)) {
         setLangDropdownOpen(false);
       }
     };
@@ -194,13 +208,13 @@ function MainPage() {
     return () => document.removeEventListener('click', handleClickOutside);
   }, [langDropdownOpen]);
 
-  const scrollTo = (id) => {
+  const scrollTo = (id: string) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const bannerUrl = bannerImg;
-  const heroStyle = {
+  const bannerUrl = bannerImg.src;
+  const heroStyle: CSSProperties = {
     backgroundImage: `radial-gradient(ellipse at top, rgba(11, 11, 11, 0.2) 0%, rgba(11, 11, 11, 0.6) 60%), url(${bannerUrl})`,
     backgroundPosition: 'center',
     backgroundSize: 'cover',
@@ -225,7 +239,7 @@ function MainPage() {
                 {t.nav[id]}
               </button>
             ))}
-            <Link to="/archive" className="Nav__link">
+            <Link href="/archive" className="Nav__link">
               {t.nav.archive}
             </Link>
           </nav>
@@ -308,7 +322,7 @@ function MainPage() {
             </button>
           ))}
           <Link 
-            to="/archive" 
+            href="/archive" 
             className="MobileNav__link"
             onClick={() => setMobileMenuOpen(false)}
           >
@@ -448,9 +462,9 @@ function MainPage() {
             <p>{t.concerts.intro}</p>
           </div>
           <div className="concerts-grid">
-            <Link to={concert2026.infoPath} className="concert-card">
+            <Link href={concert2026.infoPath} className="concert-card">
               <div className="concert-poster-wrapper">
-                <img src={poster2026} alt={concert2026[lang].title} className="concert-poster-img concert-poster-img--full" />
+                <Image src={poster2026} alt={concert2026[lang].title} className="concert-poster-img concert-poster-img--full" loading="lazy" />
                 <div className="concert-overlay">
                   <span>{t.concerts.viewMore}</span>
                 </div>
@@ -461,10 +475,10 @@ function MainPage() {
                 <p className="concert-location">📍 {concert2026[lang].venue}</p>
               </div>
             </Link>
-            <Link to="/concert-info" className="concert-card">
+            <Link href="/concert-info" className="concert-card">
               <div className="concert-poster-wrapper">
                 <span className="concert-badge concert-badge--completed">{t.concerts.badge}</span>
-                <img src={posterImg} alt={t.concerts.concertTitle} className="concert-poster-img" />
+                <Image src={posterImg} alt={t.concerts.concertTitle} className="concert-poster-img" loading="lazy" />
                 <div className="concert-overlay">
                   <span>{t.concerts.viewMore}</span>
                 </div>
@@ -499,7 +513,7 @@ function MainPage() {
         {snapOrder.map((id) => (
           <button
             key={id}
-            className={`DotBtn ${activeId === id || (id === 'hero' && !sectionIds.includes(activeId)) ? 'is-active' : ''}`}
+            className={`DotBtn ${activeId === id || (id === 'hero' && !sectionIds.some((sectionId) => sectionId === activeId)) ? 'is-active' : ''}`}
             onClick={() => scrollTo(id)}
             aria-label={`${id} 섹션으로 이동`}
           />
@@ -527,7 +541,7 @@ function MainPage() {
             </a>
             <a className="IconBtn" href="https://forms.gle/pKKXoF4TCYLpTJRT9" target="_blank" rel="noreferrer" aria-label="지원 구글폼">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M6 2h7l5 5v13a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm7 1.5V8h4.5" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M6 2h7l5 5v13a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm7 1.5V8h4.5" stroke="currentColor" strokeWidth="1.8"/>
                 <rect x="7" y="11" width="10" height="1.8" fill="currentColor"/>
                 <rect x="7" y="15" width="10" height="1.8" fill="currentColor"/>
               </svg>
@@ -545,7 +559,7 @@ function MainPage() {
           <div className="Popup__content" onClick={(e) => e.stopPropagation()}>
             <button className="Popup__close" onClick={() => setShowRecruitPopup(false)}>×</button>
             <div className="Popup__image-container" onClick={handlePopupClick}>
-              <img src={recruitImg} alt={lang === 'ko' ? '신입 모집 공고' : 'Recruitment Notice'} className="Popup__image" />
+            <Image src={recruitImg} alt={lang === 'ko' ? '신입 모집 공고' : 'Recruitment Notice'} className="Popup__image" />
               <div className="Popup__image-hint">{t.popup.hint}</div>
             </div>
           </div>

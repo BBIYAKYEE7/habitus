@@ -1,6 +1,31 @@
-import React, { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import './ArchivePage.css';
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+
+type ArchiveFile = {
+  id: string;
+  name: string;
+  artist: string;
+  type: 'video' | 'audio' | 'pdf' | 'zip' | 'image';
+  youtubeId?: string;
+  drumYoutubeId?: string;
+};
+
+type ArchiveFolder = {
+  id: string;
+  name: string;
+  icon: string;
+  color: string;
+  files: ArchiveFile[];
+};
+
+type CurrentData =
+  | { type: 'folders'; data: ArchiveFolder[] }
+  | { type: 'files'; data: ArchiveFile[]; parent?: ArchiveFolder };
+
+type Breadcrumb = { id: string; name: string; path: string[] };
+type Language = keyof typeof translations;
 
 const translations = {
   ko: {
@@ -46,7 +71,7 @@ const translations = {
 };
 
 // 아카이브 데이터 구조 개선 (하위 폴더를 없애고 단일 파일 리스트로 통합)
-const archiveData = {
+const archiveData: { folders: ArchiveFolder[] } = {
   folders: [
     {
       id: '2025',
@@ -76,18 +101,23 @@ const archiveData = {
 };
 
 const ArchivePage = () => {
-  const [currentPath, setCurrentPath] = useState([]); // [folderId] 형태로 축소
+  const [currentPath, setCurrentPath] = useState<string[]>([]); // [folderId] 형태로 축소
   const [searchQuery, setSearchQuery] = useState('');
-  const [viewMode, setViewMode] = useState('grid');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [selectedCategory, setSelectedCategory] = useState('all');
   
   // playingVideo 상태에 어떤 버전의 비디오를 틀었는지 targetId를 함께 저장
-  const [playingVideo, setPlayingVideo] = useState(null); // { file, activeId }
+  const [playingVideo, setPlayingVideo] = useState<{ file: ArchiveFile; activeId: string } | null>(null); // { file, activeId }
   
-  const [lang] = useState(() => localStorage.getItem('lang') || 'ko');
+  const [lang, setLang] = useState<Language>('ko');
   const t = translations[lang];
 
-  const getFileIcon = (type) => {
+  useEffect(() => {
+    const storedLang = localStorage.getItem('lang');
+    if (storedLang === 'ko' || storedLang === 'en') setLang(storedLang);
+  }, []);
+
+  const getFileIcon = (type: ArchiveFile['type']) => {
     switch (type) {
       case 'video': return '🎬';
       case 'audio': return '🎵';
@@ -98,7 +128,7 @@ const ArchivePage = () => {
     }
   };
 
-  const getFileColor = (type) => {
+  const getFileColor = (type: ArchiveFile['type']) => {
     switch (type) {
       case 'video': return '#e2572d';
       case 'audio': return '#43e97b';
@@ -110,7 +140,7 @@ const ArchivePage = () => {
   };
 
   // 현재 위치 데이터 구조 변경 (2단계 하위 폴더 제거)
-  const getCurrentData = () => {
+  const getCurrentData = (): CurrentData => {
     if (currentPath.length === 0) {
       return { type: 'folders', data: archiveData.folders };
     } else if (currentPath.length === 1) {
@@ -122,17 +152,22 @@ const ArchivePage = () => {
 
   const currentData = getCurrentData();
 
-  const filteredContent = useMemo(() => {
-    const { data } = currentData;
+  const filteredContent = useMemo<CurrentData>(() => {
     if (currentData.type === 'files') {
-      return data.filter(file => 
-        file.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        file.artist.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+      return {
+        type: 'files',
+        data: currentData.data.filter(file => 
+          file.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          file.artist.toLowerCase().includes(searchQuery.toLowerCase())
+        ),
+      };
     }
-    return data.filter(item =>
-      item.name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    return {
+      type: 'folders',
+      data: currentData.data.filter(folder =>
+        folder.name.toLowerCase().includes(searchQuery.toLowerCase())
+      ),
+    };
   }, [currentData, searchQuery]);
 
   // 전체 파일 수 계산 수정
@@ -140,7 +175,7 @@ const ArchivePage = () => {
     return acc + (folder.files?.length || 0);
   }, 0);
 
-  const handlePlayVideo = (file, youtubeId) => {
+  const handlePlayVideo = (file: ArchiveFile, youtubeId: string) => {
     setPlayingVideo({ file, activeId: youtubeId });
   };
 
@@ -148,15 +183,15 @@ const ArchivePage = () => {
     setPlayingVideo(null);
   };
 
-  const handleFolderClick = (folderId) => {
+  const handleFolderClick = (folderId: string) => {
     setPlayingVideo(null);
     setCurrentPath([folderId]);
     setSearchQuery('');
   };
 
   // 브레드크럼 경로 정보 수정
-  const getBreadcrumbs = () => {
-    const crumbs = [{ id: 'home', name: t.home, path: [] }];
+  const getBreadcrumbs = (): Breadcrumb[] => {
+    const crumbs: Breadcrumb[] = [{ id: 'home', name: t.home, path: [] }];
     
     if (currentPath.length >= 1) {
       const folder = archiveData.folders.find(f => f.id === currentPath[0]);
@@ -173,7 +208,7 @@ const ArchivePage = () => {
       <div className="archive-container">
         <header className="archive-header">
           <div className="header-top">
-            <Link to="/" className="back-home-btn">{t.backBtn}</Link>
+            <Link href="/" className="back-home-btn">{t.backBtn}</Link>
             <h1>{t.title}</h1>
             <p className="archive-subtitle">{t.subtitle}</p>
           </div>
@@ -260,9 +295,9 @@ const ArchivePage = () => {
         )}
 
         <main className={`archive-content ${viewMode}`}>
-          {currentData.type === 'folders' ? (
+          {filteredContent.type === 'folders' ? (
             <div className={`folder-grid ${viewMode}`}>
-              {filteredContent.map((folder, index) => (
+            {filteredContent.data.map((folder, index) => (
                 <div
                   key={folder.id}
                   className="folder-card"
@@ -288,10 +323,12 @@ const ArchivePage = () => {
             </div>
           ) : (
             <div className={`file-grid ${viewMode}`}>
-              {filteredContent.length > 0 ? (
-                filteredContent.map((file, index) => {
+              {filteredContent.data.length > 0 ? (
+                filteredContent.data.map((file, index) => {
                   // 둘 다 비어있으면 준비중(disabled)
                   const isDisabled = !file.youtubeId && !file.drumYoutubeId;
+                  const youtubeId = file.youtubeId;
+                  const drumYoutubeId = file.drumYoutubeId;
 
                   return (
                     <div
@@ -324,19 +361,19 @@ const ArchivePage = () => {
                           </div>
                         ) : (
                           <>
-                            {file.youtubeId && (
+                            {youtubeId && (
                               <button 
                                 className="play-btn version-full"
-                                onClick={() => handlePlayVideo(file, file.youtubeId)}
+                                onClick={() => handlePlayVideo(file, youtubeId)}
                               >
                                 <span className="play-btn-icon">▶</span>
                                 <span className="play-btn-text">{t.playFull}</span>
                               </button>
                             )}
-                            {file.drumYoutubeId && (
+                            {drumYoutubeId && (
                               <button 
                                 className="play-btn version-drum"
-                                onClick={() => handlePlayVideo(file, file.drumYoutubeId)}
+                                onClick={() => handlePlayVideo(file, drumYoutubeId)}
                               >
                                 <span className="play-btn-icon">🥁</span>
                                 <span className="play-btn-text">{t.playDrum}</span>

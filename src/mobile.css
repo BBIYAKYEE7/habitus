@@ -1,0 +1,56 @@
+@media (max-width: 640px) {
+  .recruit-container,
+  .concert-info-container,
+  .archive-container {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+
+  .recruit-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .recruit-header h1 {
+    flex-basis: 100%;
+    font-size: clamp(1.25rem, 6vw, 1.5rem);
+  }
+
+  .post-header,
+  .post-content {
+    padding: 16px;
+  }
+
+  .post-title {
+    font-size: clamp(1.35rem, 6vw, 1.75rem);
+    overflow-wrap: anywhere;
+  }
+
+  .header-buttons {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .header-buttons > * {
+    flex: 1 1 140px;
+    justify-content: center;
+  }
+
+  .detail-grid,
+  .sponsors-grid,
+  .info-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .video-modal {
+    width: calc(100vw - 24px);
+    max-width: 800px;
+  }
+
+  .video-wrapper iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+}

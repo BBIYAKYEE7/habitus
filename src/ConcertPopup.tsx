@@ -1,13 +1,19 @@
+'use client';
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import posterImg from './image/poster.png';
-import './ConcertPopup.css';
 
-const ConcertPopup = ({ isOpen, onClose }) => {
-  const navigate = useNavigate();
+interface ConcertPopupProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+const ConcertPopup = ({ isOpen, onClose }: ConcertPopupProps) => {
+  const router = useRouter();
   if (!isOpen) return null;
 
-  const handleOverlayClick = (e) => {
+  const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) {
       onClose();
     }
@@ -15,12 +21,12 @@ const ConcertPopup = ({ isOpen, onClose }) => {
 
   const handleSetlistClick = () => {
     onClose();
-    navigate('/setlist');
+    router.push('/setlist');
   };
 
   const handleConcertInfoClick = () => {
     onClose();
-    navigate('/concert-info');
+    router.push('/concert-info');
   };
 
   return (
@@ -30,7 +36,7 @@ const ConcertPopup = ({ isOpen, onClose }) => {
           ×
         </button>
         <div className="concert-popup__content">
-          <img 
+          <Image 
             src={posterImg} 
             alt="HABITUS 정기공연 포스터" 
             className="concert-popup__poster"

@@ -1,3 +1,18 @@
+import type { StaticImageData } from 'next/image';
+import album01 from './setlist_album/2026-01.jpg';
+import album02 from './setlist_album/2026-02.jpg';
+import album03 from './setlist_album/2026-03.jpg';
+import album04 from './setlist_album/2026-04.jpg';
+import album05 from './setlist_album/2026-05.jpg';
+import album06 from './setlist_album/2026-06.jpg';
+import album07 from './setlist_album/2026-07.jpeg';
+import album08 from './setlist_album/2026-08.jpg';
+import album09 from './setlist_album/2026-09.jpg';
+import album10 from './setlist_album/2026-10.webp';
+import album11 from './setlist_album/2026-11.jpg';
+import album12 from './setlist_album/2026-12.jpg';
+import album13 from './setlist_album/2026-13.jpg';
+
 export const concert2026 = {
   infoPath: '/concert-info/2026',
   setlistPath: '/setlist/2026',
@@ -13,7 +28,7 @@ export const concert2026 = {
     date: 'Nov 20, 2026 (Fri) 7:00 PM',
     venue: 'Mediheal Hall',
   },
-};
+} as const;
 
 export const sponsors2026 = [
   { name: '꼬치필리아', link: 'https://map.naver.com/p/search/%EA%BC%AC%EC%B9%98%20%ED%95%84%EB%A6%AC%EC%95%84' },
@@ -52,16 +67,32 @@ export const sponsors2026 = [
   { name: '삼포돌판', link: 'https://map.naver.com/p/search/%EC%82%BC%ED%8F%AC%EB%8F%8C%ED%8C%90' },
 ];
 
-// Optional artwork is bundled from src/setlist_album when present.
-const albumFiles = process.env.NODE_ENV !== 'test'
-  ? require.context('./setlist_album', false, /^\.\/2026-(0[1-9]|1[0-3])\.(png|jpe?g|webp)$/)
-  : null;
-const albums = Object.fromEntries((albumFiles?.keys() ?? []).map((file) => [
-  file.slice(0, file.lastIndexOf('.')),
-  albumFiles(file),
-]));
+const albumImages: StaticImageData[] = [
+  album01,
+  album02,
+  album03,
+  album04,
+  album05,
+  album06,
+  album07,
+  album08,
+  album09,
+  album10,
+  album11,
+  album12,
+  album13,
+];
 
-export const tracks2026 = [
+type ConcertTrack = {
+  song: string;
+  artist?: string;
+  members?: string;
+  albumImage: StaticImageData;
+  albumColor: string;
+  icon: string;
+};
+
+export const tracks2026: ConcertTrack[] = [
   { song: 'Reality', artist: 'Richard Sanderson', members: 'V.맹지은 G1.류희민 B.김구현 K.김도담 D.김경렬' },
   { song: '좋은밤 좋은꿈', artist: 'Nerd Connection', members: 'V.윤주빈 G1.류희민 G2.박현민 B.김구현 D.김경렬' },
   { song: '아침만 남겨주고', members: 'V.변준영 K.김도담' },
@@ -78,7 +109,7 @@ export const tracks2026 = [
   { song: '???', artist: 'SPECIAL' },
 ].map((track, index) => ({
   ...track,
-  albumImage: albums[`./2026-${String(index + 1).padStart(2, '0')}`],
+  albumImage: albumImages[index],
   albumColor: 'linear-gradient(135deg, #36302d, #171514)',
   icon: '🎵',
 }));

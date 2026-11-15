@@ -1,6 +1,7 @@
+'use client';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import './SetlistPage.css';
+import Link from 'next/link';
+import type { StaticImageData } from 'next/image';
 import ipchunImg from './setlist_album/ipchun.png';
 import butterflyImg from './setlist_album/butterfly.png';
 import lostStarsImg from './setlist_album/lost_stars.png';
@@ -49,17 +50,37 @@ const pageTranslations = {
   },
 };
 
+type Language = keyof typeof pageTranslations;
+type Side = 'A' | 'B';
+type SlideDirection = '' | 'slide-left' | 'slide-right';
+type Song = {
+  song: string;
+  artist?: string;
+  members?: string;
+  albumImage?: StaticImageData;
+  albumColor?: string;
+  icon?: string;
+};
 
-const SetlistPage = ({ is2026 = false }) => {
-  const [selectedSide, setSelectedSide] = useState('A');
+interface SetlistPageProps {
+  is2026?: boolean;
+}
+
+const SetlistPage = ({ is2026 = false }: SetlistPageProps) => {
+  const [selectedSide, setSelectedSide] = useState<Side>('A');
   const [currentSongIndex, setCurrentSongIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [timeLeft, setTimeLeft] = useState('');
-  const [slideDirection, setSlideDirection] = useState('');
+  const [slideDirection, setSlideDirection] = useState<SlideDirection>('');
   const [isSongLoading, setIsSongLoading] = useState(false);
-  const [nextSide, setNextSide] = useState(null);
-  const [lang] = useState(() => localStorage.getItem('lang') || 'ko');
+  const [nextSide, setNextSide] = useState<Side | null>(null);
+  const [lang, setLang] = useState<Language>('ko');
   const t = pageTranslations[lang];
+
+  useEffect(() => {
+    const storedLang = localStorage.getItem('lang');
+    if (storedLang === 'ko' || storedLang === 'en') setLang(storedLang);
+  }, []);
 
   const concert = concert2026[lang];
   const concertDate = useMemo(() => new Date(is2026 ? concert2026.start : '2025-12-03T20:30:00+09:00'), [is2026]);
@@ -67,7 +88,7 @@ const SetlistPage = ({ is2026 = false }) => {
   // 카운트다운 계산 함수
   const calculateTimeLeft = useCallback(() => {
     const now = new Date();
-    const difference = concertDate - now;
+    const difference = concertDate.getTime() - now.getTime();
     
     if (difference > 0) {
       const days = Math.floor(difference / (1000 * 60 * 60 * 24));
@@ -97,7 +118,7 @@ const SetlistPage = ({ is2026 = false }) => {
     return () => clearInterval(timer);
   }, [calculateTimeLeft]);
 
-  const setlistPart1 = is2026 ? firstSide2026 : [
+  const setlistPart1: Song[] = is2026 ? firstSide2026 : [
     { 
       song: "입춘", 
       artist: "한로로",
@@ -156,7 +177,7 @@ const SetlistPage = ({ is2026 = false }) => {
     }
   ];
 
-  const setlistPart2 = is2026 ? secondSide2026 : [
+  const setlistPart2: Song[] = is2026 ? secondSide2026 : [
     { 
       song: "검을 현", 
       artist: "이승윤",
@@ -206,7 +227,7 @@ const SetlistPage = ({ is2026 = false }) => {
   const trackOffset = selectedSide === 'B' ? setlistPart1.length : 0;
 
 
-  const handleSongSelect = (index) => {
+  const handleSongSelect = (index: number) => {
     if (index !== currentSongIndex) {
       // 메인 앨범 정보 로딩 애니메이션 적용
       setIsSongLoading(true);
@@ -261,7 +282,7 @@ const SetlistPage = ({ is2026 = false }) => {
     }
   };
 
-  const handleSideChange = (side) => {
+  const handleSideChange = (side: Side) => {
     if (side !== selectedSide && !isTransitioning) {
       // A에서 B로: 왼쪽으로 슬라이드, B에서 A로: 오른쪽으로 슬라이드
       const direction = selectedSide === 'A' && side === 'B' ? 'slide-left' : 'slide-right';
@@ -287,7 +308,7 @@ const SetlistPage = ({ is2026 = false }) => {
     <div className="setlist-page">
       <div className="setlist-container">
         <header className="setlist-header">
-          <Link to={is2026 ? concert2026.infoPath : '/concert-info'} className="back-button">{t.backBtn}</Link>
+          <Link href={is2026 ? concert2026.infoPath : '/concert-info'} className="back-button">{t.backBtn}</Link>
           <h1>{is2026 ? `🎼 ${concert.title} Tracklist` : t.title}</h1>
           <p className="performance-info">{is2026 ? `📅 ${concert.date} 📍 ${concert.venue}` : t.perfInfo}</p>
           <div className="countdown-container">
@@ -326,7 +347,7 @@ const SetlistPage = ({ is2026 = false }) => {
                 <div 
                   className="main-album-cover"
                   style={{ 
-                    backgroundImage: currentSong.albumImage ? `url(${currentSong.albumImage})` : currentSong.albumColor,
+                    backgroundImage: currentSong.albumImage ? `url(${currentSong.albumImage.src})` : currentSong.albumColor,
                     backgroundSize: 'cover',
                     backgroundPosition: 'center'
                   }}
@@ -391,7 +412,7 @@ const SetlistPage = ({ is2026 = false }) => {
                   }`}
                   onClick={() => !isTransitioning && selectedSide === 'A' && handleSongSelect(index)}
                   style={{ 
-                    background: song.albumImage ? `url(${song.albumImage})` : song.albumColor,
+                    background: song.albumImage ? `url(${song.albumImage.src})` : song.albumColor,
                     backgroundSize: 'cover',
                     backgroundPosition: 'center'
                   }}
@@ -419,7 +440,7 @@ const SetlistPage = ({ is2026 = false }) => {
                   }`}
                   onClick={() => !isTransitioning && selectedSide === 'B' && handleSongSelect(index)}
                 style={{ 
-                  background: song.albumImage ? `url(${song.albumImage})` : song.albumColor,
+                  background: song.albumImage ? `url(${song.albumImage.src})` : song.albumColor,
                   backgroundSize: 'cover',
                     backgroundPosition: 'center'
                 }}
