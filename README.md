@@ -10,7 +10,7 @@
 ## 🛠️ 기술 스택 및 환경
 * **Frontend:** Next.js App Router, React, TypeScript
 * **Routing:** Next.js App Router
-* **Deploy:** Vercel (master 브랜치 푸시 시 자동 배포)
+* **Deploy:** Vercel Next.js preset (`.next` output; master 브랜치 푸시 시 자동 배포)
 * **Media Storage:** Git LFS (Large File Storage) 연동 완료
 
 ---
