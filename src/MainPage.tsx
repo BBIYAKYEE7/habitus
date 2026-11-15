@@ -124,6 +124,11 @@ function MainPage() {
     if (storedTheme === 'dark' || storedTheme === 'light') setTheme(storedTheme);
   }, []);
 
+  useEffect(() => {
+    document.documentElement.classList.add('main-page');
+    return () => document.documentElement.classList.remove('main-page');
+  }, []);
+
   const toggleSession = (session: Session) => {
     setExpandedSession(expandedSession === session ? null : session);
   };

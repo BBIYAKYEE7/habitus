@@ -54,3 +54,59 @@
     aspect-ratio: 16 / 9;
   }
 }
+
+@media (max-width: 768px) {
+  html.main-page {
+    scroll-snap-type: y mandatory;
+  }
+
+  .Hero,
+  .Section,
+  .Footer {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .Hero {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: calc(var(--topbar-h) + 24px) 16px 32px;
+  }
+
+  .Main {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+
+  .Section {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: calc(var(--topbar-h) + 24px) 12px 32px;
+  }
+
+  .Section h2 {
+    margin-bottom: clamp(16px, 5vw, 28px);
+    font-size: clamp(1.75rem, 7vw, 2.25rem);
+    overflow-wrap: anywhere;
+  }
+
+  .Section > p,
+  .concerts-intro-box p {
+    overflow-wrap: anywhere;
+  }
+
+  .concerts-intro-box {
+    margin-bottom: 24px;
+    padding: 18px;
+  }
+
+  .concerts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .SideNav {
+    display: none;
+  }
+}
