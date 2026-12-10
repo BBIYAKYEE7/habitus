@@ -8,7 +8,7 @@
 ---
 
 ## 🛠️ 기술 스택 및 환경
-* **Frontend:** Next.js App Router, React, TypeScript
+* **Frontend:** Next.js App Router, React, TypeScript, Tailwind CSS
 * **Routing:** Next.js App Router
 * **Deploy:** Vercel Next.js preset (`.next` output; master 브랜치 푸시 시 자동 배포)
 * **Media Storage:** Git LFS (Large File Storage) 연동 완료
@@ -19,10 +19,12 @@
 
 * `app/`: 메인, 아카이브, 모집, 공연정보, 셋리스트 및 2026 페이지의 App Router 경로
 * `app/layout.tsx`: 공통 메타데이터와 전역 스타일 로딩
-* `src/MainPage.tsx`: 메인 스크롤 인터랙션, 세션 멤버 아코디언, 다국어 및 테마 영속화(LocalStorage) 처리
-* `src/ArchivePage.tsx`: 정기공연 유튜브 영상 임베드 모달 및 미디어 검색 데이터 핸들링
-* `src/SetlistPage.tsx`: 2025 정기공연 셋리스트 애니메이션 슬라이더 및 카운트다운 타이머 로직
-* `src/ConcertPopup.tsx`: 정기공연 정보 및 셋리스트 바로가기를 제공하는 팝업 모달
+* `src/components/pages/`: 페이지별 UI 및 메인 페이지 테스트
+* `src/components/ConcertPopup.tsx`: 정기공연 정보 및 셋리스트 바로가기를 제공하는 팝업 모달
+* `src/data/`: 공연 정보 및 셋리스트 데이터
+* `src/styles/`: 아직 Tailwind로 전환하지 않은 페이지의 스타일
+* `src/image/`, `src/setlist_album/`: 페이지와 셋리스트 이미지
+* `app/global.css`: 공통 전역 스타일과 Tailwind CSS 설정 (기존 화면과 충돌을 피하기 위해 Preflight 미사용)
 * `vercel.json`: 외부 브라우저 및 환경에서 비디오 플레이백 오류를 방지하기 위한 커스텀 MIME 타입 헤더 및 URL 인코딩 설정
 
 ---
@@ -53,8 +55,8 @@ npm run dev
 
 ## ⚠️ 유지보수 및 운영 인수인계 주의사항
 	
-    * 1.	운영진 및 공고 정보 최신화: 기수가 변경되면 `src/ConcertInfoPage.tsx`와 `src/RecruitPage.tsx`에 하드코딩되어 있는 동아리 대표 연락처(010-3103-0435), 인스타그램 주소(@habitus_kus), 구글 폼 지원 링크 상수를 반드시 수정해야 합니다.
-	* 2.	모집 팝업 활성화: `src/MainPage.tsx` 내에 신입 부원 모집용 팝업 마크업과 로직이 주석 처리되어 있습니다. 차기 학기 모집 시 해당 구문의 주석을 해제하고 `showRecruitPopup` 기본 상태를 조절하여 즉시 재사용할 수 있습니다.
+    * 1.	운영진 및 공고 정보 최신화: 기수가 변경되면 `src/components/pages/ConcertInfoPage.tsx`와 `src/components/pages/RecruitPage.tsx`에 하드코딩되어 있는 동아리 대표 연락처(010-3103-0435), 인스타그램 주소(@habitus_kus), 구글 폼 지원 링크 상수를 반드시 수정해야 합니다.
+	* 2.	모집 팝업 활성화: `src/components/pages/MainPage.tsx` 내에 신입 부원 모집용 팝업 마크업과 로직이 주석 처리되어 있습니다. 차기 학기 모집 시 해당 구문의 주석을 해제하고 `showRecruitPopup` 기본 상태를 조절하여 즉시 재사용할 수 있습니다.
 	* 3.	비디오 재생 헤더: vercel.json에 정의된 비디오 스트리밍 사양 헤더는 플레이백 예외를 방지하는 용도이므로 유지보수 시 임의로 변경하거나 삭제하지 마십시오.
 
 ---

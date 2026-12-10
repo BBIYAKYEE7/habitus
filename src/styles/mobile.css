@@ -1,6 +1,5 @@
 @media (max-width: 640px) {
   .recruit-container,
-  .concert-info-container,
   .archive-container {
     padding-left: max(14px, env(safe-area-inset-left));
     padding-right: max(14px, env(safe-area-inset-right));
@@ -27,18 +26,6 @@
     overflow-wrap: anywhere;
   }
 
-  .header-buttons {
-    width: 100%;
-    flex-wrap: wrap;
-  }
-
-  .header-buttons > * {
-    flex: 1 1 140px;
-    justify-content: center;
-  }
-
-  .detail-grid,
-  .sponsors-grid,
   .info-grid {
     grid-template-columns: minmax(0, 1fr);
   }

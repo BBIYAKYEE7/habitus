@@ -1,4 +1,4 @@
-import SetlistPage from '../../src/SetlistPage';
+import SetlistPage from '../../src/components/pages/SetlistPage';
 
 export default function Page() {
   return <SetlistPage />;

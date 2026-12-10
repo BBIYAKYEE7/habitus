@@ -2,9 +2,19 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import posterImg from './image/poster.png';
-import poster2026 from './image/poster-2026.png';
-import { concert2026, sponsors2026 } from './winterConcert2026';
+import posterImg from '../../image/poster.png';
+import poster2026 from '../../image/poster-2026.png';
+import { concert2026, sponsors2026 } from '../../data/winterConcert2026';
+
+const headerButtonClass = 'inline-flex h-11 items-center justify-center whitespace-nowrap rounded-[22px] border border-[rgba(226,87,45,0.3)] bg-[rgba(226,87,45,0.1)] px-6 text-[14px] font-semibold leading-none text-[#e2572d] no-underline transition-all duration-300 hover:-translate-y-0.5 hover:bg-[rgba(226,87,45,0.2)] [@media(max-width:640px)]:flex-[1_1_140px]';
+const sectionHeadingClass = 'mb-5 flex items-center gap-2.5 text-[24px] text-[#e2572d]';
+const detailItemClass = 'flex flex-col gap-2 rounded-xl border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.05)] p-5';
+const detailLabelClass = 'text-[14px] font-medium text-[#b7ab9a]';
+const detailValueClass = 'text-[16px] font-semibold text-[#f2ece4]';
+const sponsorClass = 'group flex flex-col gap-1 rounded-[10px] border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.05)] px-3 py-4 text-center text-[14px] font-semibold text-[#f2ece4] transition-all duration-300 hover:-translate-y-0.5 hover:border-[rgba(226,87,45,0.4)] hover:bg-[rgba(226,87,45,0.15)] hover:shadow-[0_8px_20px_rgba(226,87,45,0.2)]';
+const sponsorNameClass = 'text-[15px] font-bold text-[#f2ece4] group-hover:text-[#e2572d]';
+const sponsorCategoryClass = 'text-[12px] font-medium text-[#b7ab9a]';
+const contactClass = 'rounded-[15px] border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.05)] p-[25px] [@media(max-width:768px)]:p-5 [&_p]:m-0 [&_p]:mb-3 [&_p]:text-[16px] [&_p]:text-[#f2ece4] [&_p:last-child]:mb-0 [&_a]:text-inherit';
 
 const translations = {
   ko: {
@@ -128,86 +138,86 @@ const ConcertInfoPage = ({ is2026 = false }: ConcertInfoPageProps) => {
   };
 
   return (
-    <div className="concert-info-page">
-      <div className="concert-info-container">
-        <header className="concert-info-header">
-          <h1>{is2026 ? `🎫 ${concert.title}` : t.title}</h1>
-          <div className="header-buttons">
-            <Link href="/#concerts" className="back-button">{t.backBtn}</Link>
-            <Link href={is2026 ? concert2026.setlistPath : '/setlist'} className="setlist-button">{t.setlistBtn}</Link>
+    <div className="min-h-screen bg-[linear-gradient(135deg,#0b0b0b_0%,#1a1a1a_100%)] font-[-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,sans-serif] text-[#f2ece4]">
+      <div className="mx-auto max-w-[1000px] p-5 [@media(max-width:768px)]:p-[15px] [@media(max-width:640px)]:pl-[max(14px,env(safe-area-inset-left))]! [@media(max-width:640px)]:pr-[max(14px,env(safe-area-inset-right))]!">
+        <header className="mb-10 flex flex-col items-center gap-5 pt-5">
+          <h1 className="m-0 bg-[linear-gradient(135deg,#e2572d,#ff6b3d)] bg-clip-text text-[24px] text-transparent">{is2026 ? `🎫 ${concert.title}` : t.title}</h1>
+          <div className="flex items-stretch gap-3 [@media(max-width:640px)]:w-full [@media(max-width:640px)]:flex-wrap">
+            <Link href="/#concerts" className={headerButtonClass}>{t.backBtn}</Link>
+            <Link href={is2026 ? concert2026.setlistPath : '/setlist'} className={headerButtonClass}>{t.setlistBtn}</Link>
           </div>
         </header>
 
-        <div className="concert-info-content">
-          <div className="poster-section">
-            <Image src={is2026 ? poster2026 : posterImg} alt={is2026 ? concert.title : t.poster} className="concert-poster" loading="eager" />
+        <div className="flex flex-col gap-10">
+          <div className="text-center">
+            <Image src={is2026 ? poster2026 : posterImg} alt={is2026 ? concert.title : t.poster} className="h-auto w-full max-w-[400px] rounded-[15px] shadow-[0_15px_40px_rgba(0,0,0,0.4)]" loading="eager" />
           </div>
 
-          <div className="event-details">
-            <h2>{t.eventInfo}</h2>
-            <div className="detail-grid">
-              <div className="detail-item">
-                <span className="detail-label">{t.dateLabel}</span>
-                <span className="detail-value">{is2026 ? concert.date : t.dateValue}</span>
+          <div>
+            <h2 className={sectionHeadingClass}>{t.eventInfo}</h2>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5 [@media(max-width:768px)]:grid-cols-1">
+              <div className={detailItemClass}>
+                <span className={detailLabelClass}>{t.dateLabel}</span>
+                <span className={detailValueClass}>{is2026 ? concert.date : t.dateValue}</span>
               </div>
-              <div className="detail-item">
-                <span className="detail-label">{t.venueLabel}</span>
-                <span className="detail-value">{is2026 ? concert.venue : t.venueValue}</span>
+              <div className={detailItemClass}>
+                <span className={detailLabelClass}>{t.venueLabel}</span>
+                <span className={detailValueClass}>{is2026 ? concert.venue : t.venueValue}</span>
               </div>
-              <div className="detail-item">
-                <span className="detail-label">{t.priceLabel}</span>
-                <span className="detail-value">{is2026 && lang === 'ko' ? '무료' : t.priceValue}</span>
+              <div className={detailItemClass}>
+                <span className={detailLabelClass}>{t.priceLabel}</span>
+                <span className={detailValueClass}>{is2026 && lang === 'ko' ? '무료' : t.priceValue}</span>
               </div>
-              <div className="detail-item">
-                <span className="detail-label">{t.durationLabel}</span>
-                <span className="detail-value">{t.durationValue}</span>
+              <div className={detailItemClass}>
+                <span className={detailLabelClass}>{t.durationLabel}</span>
+                <span className={detailValueClass}>{t.durationValue}</span>
               </div>
             </div>
           </div>
-          <div className="sponsors-section">
-            <h2>{t.sponsorTitle}</h2>
-            <p className="sponsors-intro">{t.sponsorIntro}</p>
-            <div className="sponsors-grid">
+          <div>
+            <h2 className={sectionHeadingClass}>{t.sponsorTitle}</h2>
+            <p className="mb-2.5 text-[16px] text-[#b7ab9a]">{t.sponsorIntro}</p>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3 [@media(max-width:768px)]:grid-cols-[repeat(auto-fit,minmax(140px,1fr))] [@media(max-width:768px)]:gap-2.5 [@media(max-width:640px)]:grid-cols-[minmax(0,1fr)]!">
               {sponsors.map((sponsor) => is2026 ? (
                 sponsor.link ? (
-                  <a key={sponsor.name} className="sponsor-item clickable" href={sponsor.link} target="_blank" rel="noopener noreferrer">
-                    <div className="sponsor-name">{sponsor.name}</div>
-                    <div className="sponsor-category">
+                  <a key={sponsor.name} className={`${sponsorClass} cursor-pointer select-none no-underline`} href={sponsor.link} target="_blank" rel="noopener noreferrer">
+                    <div className={sponsorNameClass}>{sponsor.name}</div>
+                    <div className={sponsorCategoryClass}>
                       {sponsor.category ?? (sponsor.link.includes('/p/search/')
                         ? (lang === 'ko' ? '네이버 지도 검색' : 'Search Naver Map')
                         : (lang === 'ko' ? '네이버 지도' : 'Naver Map'))}
                     </div>
                   </a>
                 ) : (
-                  <div key={sponsor.name} className="sponsor-item">
-                    <div className="sponsor-name">{sponsor.name}</div>
-                    <div className="sponsor-category">{lang === 'ko' ? '지도 링크 확인 중' : 'Map link pending'}</div>
+                  <div key={sponsor.name} className={sponsorClass}>
+                    <div className={sponsorNameClass}>{sponsor.name}</div>
+                    <div className={sponsorCategoryClass}>{lang === 'ko' ? '지도 링크 확인 중' : 'Map link pending'}</div>
                   </div>
                 )
               ) : (
                 <div 
                   key={sponsor.name}
-                  className="sponsor-item clickable"
+                  className={`${sponsorClass} cursor-pointer select-none no-underline`}
                   onClick={() => redirectToLink(sponsor)}
                   title={`${sponsor.name} - ${sponsor.category} (${sponsor.area})`}
                 >
-                  <div className="sponsor-name">{sponsor.name}</div>
-                  <div className="sponsor-category">{sponsor.category}</div>
+                  <div className={sponsorNameClass}>{sponsor.name}</div>
+                  <div className={sponsorCategoryClass}>{sponsor.category}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="contact-section">
-            <h2>{t.contactTitle}</h2>
+          <div>
+            <h2 className={sectionHeadingClass}>{t.contactTitle}</h2>
             {is2026 ? (
-              <div className="contact-info">
+              <div className={contactClass}>
                 <p>📧 {lang === 'ko' ? '이메일' : 'Email'}: <a href="mailto:habitus.kus@gmail.com">habitus.kus@gmail.com</a></p>
                 <p>📱 {lang === 'ko' ? '인스타그램' : 'Instagram'}: <a href="https://www.instagram.com/habitus_kus/" target="_blank" rel="noopener noreferrer">@habitus_kus</a></p>
                 <p>📞 {lang === 'ko' ? '전화' : 'Phone'}: <a href="tel:+821083202922">010 8320 2922</a></p>
               </div>
             ) : (
-              <div className="contact-info">
+              <div className={contactClass}>
                 <p>📧 {lang === 'ko' ? '이메일' : 'Email'}: habitus.kus@gmail.com</p>
                 <p>📱 {lang === 'ko' ? '인스타그램' : 'Instagram'}: @habitus_kus</p>
                 <p>📞 {lang === 'ko' ? '전화' : 'Phone'}: 010-3103-0435</p>
@@ -215,11 +225,11 @@ const ConcertInfoPage = ({ is2026 = false }: ConcertInfoPageProps) => {
             )}
           </div>
 
-          <div className="notice-section">
-            <h2>{t.noticeTitle}</h2>
-            <ul className="notice-list">
+          <div>
+            <h2 className={sectionHeadingClass}>{t.noticeTitle}</h2>
+            <ul className="m-0 rounded-[15px] border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.05)] py-[25px] pr-[25px] pl-[45px] [@media(max-width:768px)]:p-5 [@media(max-width:768px)]:pl-[35px]">
               {t.notices.map((notice, i) => (
-                <li key={i}>{notice}</li>
+                <li key={i} className="mb-2.5 text-[15px] leading-[1.6] text-[#b7ab9a] last:mb-0">{notice}</li>
               ))}
             </ul>
           </div>

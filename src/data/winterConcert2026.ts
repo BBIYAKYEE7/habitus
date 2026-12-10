@@ -1,17 +1,17 @@
 import type { StaticImageData } from 'next/image';
-import album01 from './setlist_album/2026-01.jpg';
-import album02 from './setlist_album/2026-02.jpg';
-import album03 from './setlist_album/2026-03.jpg';
-import album04 from './setlist_album/2026-04.jpg';
-import album05 from './setlist_album/2026-05.jpg';
-import album06 from './setlist_album/2026-06.jpg';
-import album07 from './setlist_album/2026-07.jpeg';
-import album08 from './setlist_album/2026-08.jpg';
-import album09 from './setlist_album/2026-09.jpg';
-import album10 from './setlist_album/2026-10.webp';
-import album11 from './setlist_album/2026-11.jpg';
-import album12 from './setlist_album/2026-12.jpg';
-import album13 from './setlist_album/2026-13.jpg';
+import album01 from '../setlist_album/2026-01.jpg';
+import album02 from '../setlist_album/2026-02.jpg';
+import album03 from '../setlist_album/2026-03.jpg';
+import album04 from '../setlist_album/2026-04.jpg';
+import album05 from '../setlist_album/2026-05.jpg';
+import album06 from '../setlist_album/2026-06.jpg';
+import album07 from '../setlist_album/2026-07.jpeg';
+import album08 from '../setlist_album/2026-08.jpg';
+import album09 from '../setlist_album/2026-09.jpg';
+import album10 from '../setlist_album/2026-10.webp';
+import album11 from '../setlist_album/2026-11.jpg';
+import album12 from '../setlist_album/2026-12.jpg';
+import album13 from '../setlist_album/2026-13.jpg';
 
 export const concert2026 = {
   infoPath: '/concert-info/2026',

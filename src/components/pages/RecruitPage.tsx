@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import recruitImg from './image/recurit.jpg';
+import recruitImg from '../../image/recurit.jpg';
 
 const translations = {
   ko: {

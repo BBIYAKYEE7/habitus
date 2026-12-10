@@ -1,14 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import './global.css';
-import '../src/index.css';
-import '../src/App.css';
-import '../src/ArchivePage.css';
-import '../src/ConcertInfoPage.css';
-import '../src/ConcertPopup.css';
-import '../src/RecruitPage.css';
-import '../src/SetlistPage.css';
-import '../src/mobile.css';
+import '../src/styles/App.css';
+import '../src/styles/ArchivePage.css';
+import '../src/styles/ConcertPopup.css';
+import '../src/styles/RecruitPage.css';
+import '../src/styles/SetlistPage.css';
+import '../src/styles/mobile.css';
 
 export const metadata: Metadata = {
   title: 'Habitus',

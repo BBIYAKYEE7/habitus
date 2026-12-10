@@ -2,11 +2,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import bannerImg from './image/banner.png';
-//import recruitImg from './image/recurit.jpg';
-import posterImg from './image/poster.png';
-import poster2026 from './image/poster-2026.png';
-import { concert2026 } from './winterConcert2026';
+import bannerImg from '../../image/banner.png';
+//import recruitImg from '../../image/recurit.jpg';
+import posterImg from '../../image/poster.png';
+import poster2026 from '../../image/poster-2026.png';
+import { concert2026 } from '../../data/winterConcert2026';
 
 // 세션별 멤버 데이터
 const sessionMembers = {
@@ -529,7 +529,7 @@ function MainPage() {
         <div className="Footer__inner">
           <div className="Footer__title">{t.footer.contact}</div>
           <div className="IconRow">
-            <a className="IconBtn" href="tel:01031030435" aria-label="전화">
+            <a className="IconBtn" href="tel:01083202922" aria-label="전화">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V21a1 1 0 01-1 1C10.85 22 2 13.15 2 2a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.2 2.2z" fill="currentColor"/>
               </svg>

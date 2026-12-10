@@ -1,4 +1,4 @@
-import MainPage from '../src/MainPage';
+import MainPage from '../src/components/pages/MainPage';
 
 export default function Page() {
   return <MainPage />;

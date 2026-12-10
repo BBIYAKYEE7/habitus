@@ -2,7 +2,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import posterImg from './image/poster.png';
+import posterImg from '../image/poster.png';
 
 interface ConcertPopupProps {
   isOpen: boolean;
