@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import recruitImg from '../../image/recurit.jpg';
+import { useSiteContent } from '../../lib/content';
 
 const translations = {
   ko: {
@@ -112,8 +113,13 @@ const translations = {
 type Language = keyof typeof translations;
 
 function RecruitPage() {
+  const remoteContent = useSiteContent();
   const [lang, setLang] = useState<Language>('ko');
   const t = translations[lang];
+  const page = { ...t, ...(remoteContent?.recruit?.[lang] ?? {}) };
+  const applicationUrl = remoteContent?.recruit?.[lang]?.applicationUrl
+    ?? remoteContent?.site?.applicationUrl
+    ?? 'https://forms.gle/pKKXoF4TCYLpTJRT9';
 
   useEffect(() => {
     const storedLang = localStorage.getItem('lang');
@@ -133,9 +139,9 @@ function RecruitPage() {
         <article className="recruit-post">
           <div className="post-header">
             <span className="post-badge">{t.badge}</span>
-            <h2 className="post-title">{t.postTitle}</h2>
+            <h2 className="post-title">{page.postTitle}</h2>
             <div className="post-meta">
-              <span className="post-date">{t.postDate}</span>
+              <span className="post-date">{page.postDate}</span>
               <span className="post-author">HABITUS</span>
             </div>
           </div>
@@ -160,45 +166,45 @@ function RecruitPage() {
               </div>
 
               <div className="info-description">
-                <p>{t.description}</p>
+                <p>{page.description}</p>
               </div>
 
               <div className="info-grid">
                 <div className="info-item">
                   <span className="info-label">{t.qualLabel}</span>
-                  <span className="info-value">{t.qualValue}<br/><span className="info-note">{t.qualNote}</span></span>
+                  <span className="info-value">{page.qualValue}<br/><span className="info-note">{page.qualNote}</span></span>
                 </div>
                 <div className="info-item">
                   <span className="info-label">{t.periodLabel}</span>
-                  <span className="info-value">{t.periodValue}</span>
+                  <span className="info-value">{page.periodValue}</span>
                 </div>
                 <div className="info-item">
                   <span className="info-label">{t.auditionLabel}</span>
-                  <span className="info-value">{t.auditionValue}</span>
+                  <span className="info-value">{page.auditionValue}</span>
                 </div>
                 <div className="info-item">
                   <span className="info-label">{t.sessionLabel}</span>
-                  <span className="info-value">{t.sessionValue}</span>
+                  <span className="info-value">{page.sessionValue}</span>
                 </div>
                 <div className="info-item">
                   <span className="info-label">{t.methodLabel}</span>
-                  <span className="info-value">{t.methodValue}</span>
+                  <span className="info-value">{page.methodValue}</span>
                 </div>
                 <div className="info-item">
                   <span className="info-label">{t.contactLabel}</span>
-                  <span className="info-value">{t.contactValue}</span>
+                  <span className="info-value">{page.contactValue}</span>
                 </div>
               </div>
 
               <div className="info-links">
-                <p>{t.instaRef} <a href="https://www.instagram.com/habitus_kus" target="_blank" rel="noreferrer">@habitus_kus</a></p>
+                <p>{page.instaRef} <a href={remoteContent?.site?.instagramUrl ?? 'https://www.instagram.com/habitus_kus'} target="_blank" rel="noreferrer">@habitus_kus</a></p>
               </div>
             </div>
 
             <div className="post-actions">
               <a 
                 className="action-btn action-btn--primary" 
-                href="https://forms.gle/pKKXoF4TCYLpTJRT9"
+                href={applicationUrl}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -206,7 +212,7 @@ function RecruitPage() {
               </a>
               <a 
                 className="action-btn" 
-                href="https://www.instagram.com/habitus_kus"
+                href={remoteContent?.site?.instagramUrl ?? 'https://www.instagram.com/habitus_kus'}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -214,7 +220,7 @@ function RecruitPage() {
               </a>
               <a 
                 className="action-btn" 
-                href="tel:01031030435"
+                href={`tel:${remoteContent?.site?.footerPhone ?? '01031030435'}`}
               >
                 {t.callBtn}
               </a>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import posterImg from '../../image/poster.png';
 import poster2026 from '../../image/poster-2026.png';
 import { concert2026, sponsors2026 } from '../../data/winterConcert2026';
+import { useSiteContent } from '../../lib/content';
 
 const headerButtonClass = 'inline-flex h-11 items-center justify-center whitespace-nowrap rounded-[22px] border border-[rgba(226,87,45,0.3)] bg-[rgba(226,87,45,0.1)] px-6 text-[14px] font-semibold leading-none text-[#e2572d] no-underline transition-all duration-300 hover:-translate-y-0.5 hover:bg-[rgba(226,87,45,0.2)] [@media(max-width:640px)]:flex-[1_1_140px]';
 const sectionHeadingClass = 'mb-5 flex items-center gap-2.5 text-[24px] text-[#e2572d]';
@@ -82,6 +83,7 @@ interface ConcertInfoPageProps {
 }
 
 const ConcertInfoPage = ({ is2026 = false }: ConcertInfoPageProps) => {
+  const remoteContent = useSiteContent();
   const [lang, setLang] = useState<Language>('ko');
   const t = translations[lang];
 
@@ -90,7 +92,12 @@ const ConcertInfoPage = ({ is2026 = false }: ConcertInfoPageProps) => {
     if (storedLang === 'ko' || storedLang === 'en') setLang(storedLang);
   }, []);
 
-  const concert = concert2026[lang];
+  const remoteConcert = remoteContent?.concerts?.[is2026 ? '2026' : '2025']?.[lang] as
+    | Record<string, string>
+    | undefined;
+  const concert = is2026
+    ? { title: concert2026[lang].title, date: concert2026[lang].date, venue: concert2026[lang].venue, ...remoteConcert }
+    : { title: t.title, date: t.dateValue, venue: t.venueValue, ...remoteConcert };
   const previousSponsors: Sponsor[] = [
     { name: "블랙국밥", category: "한식", area: "조치원", link: "https://map.naver.com/p/search/%EB%B8%94%EB%9E%99%EA%B5%AD%EB%B0%A5%20%EC%84%B8%EC%A2%85%EC%A1%B0%EC%B9%98%EC%9B%90/place/2080268478?c=15.00,0,0,0,dh&isCorrectAnswer=true&placePath=/home?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202512012334&locale=ko&svcName=map_pcv5&searchText=%EB%B8%94%EB%9E%99%EA%B5%AD%EB%B0%A5%20%EC%84%B8%EC%A2%85%EC%A1%B0%EC%B9%98%EC%9B%90" },
     { name: "달달한 밤", category: "요리주점", area: "조치원", link: "https://map.naver.com/p/search/%EB%8B%AC%EB%8B%AC%ED%95%9C%20%EB%B0%A4%20%EC%84%B8%EC%A2%85%EC%A1%B0%EC%B9%98%EC%9B%90/place/1340599744?c=15.00,0,0,0,dh&isCorrectAnswer=true&placePath=/home?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202512012335&locale=ko&svcName=map_pcv5&searchText=%EB%8B%AC%EB%8B%AC%ED%95%9C%20%EB%B0%A4%20%EC%84%B8%EC%A2%85%EC%A1%B0%EC%B9%98%EC%9B%90" },
@@ -124,11 +131,14 @@ const ConcertInfoPage = ({ is2026 = false }: ConcertInfoPageProps) => {
     { name: "서창리181", category: "전, 빈대떡", area: "세종시", link: "https://map.naver.com/p/entry/place/1737679585?lng=127.2896264&lat=36.6095908&placePath=/home?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202512020002&locale=ko&svcName=map_pcv5&entry=pll&searchType=place&c=15.00,0,0,0,dh" }
   ];
 
-  const sponsors = is2026 ? sponsors2026.map(({ name, previousName, link }) => ({
+  const fallbackSponsors = is2026 ? sponsors2026.map(({ name, previousName, link }) => ({
     ...previousSponsors.find((sponsor) => sponsor.name === previousName),
     name,
     link,
   })) : previousSponsors;
+  const sponsors = remoteContent?.sponsors?.[is2026 ? '2026' : '2025']?.length
+    ? remoteContent.sponsors[is2026 ? '2026' : '2025']
+    : fallbackSponsors;
 
   // 링크로 리디렉션하는 함수
   const redirectToLink = (sponsor: Sponsor) => {

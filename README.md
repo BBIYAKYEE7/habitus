@@ -25,6 +25,7 @@
 * `src/styles/`: 아직 Tailwind로 전환하지 않은 페이지의 스타일
 * `src/image/`, `src/setlist_album/`: 페이지와 셋리스트 이미지
 * `app/global.css`: 공통 전역 스타일과 Tailwind CSS 설정 (기존 화면과 충돌을 피하기 위해 Preflight 미사용)
+* `backend/`: 별도 배포를 위한 Spring Boot 백엔드 초기 구성 (관리자 기능은 아직 미구현)
 * `vercel.json`: 외부 브라우저 및 환경에서 비디오 플레이백 오류를 방지하기 위한 커스텀 MIME 타입 헤더 및 URL 인코딩 설정
 
 ---
@@ -50,6 +51,30 @@ npm run dev
 * 로컬 프로덕션 서버: `npm start`
 * 테스트: `npm test`
 * ⚠️ 본 프로젝트는 Vercel에서 배포하고 있어 깃허브 커밋하면 수정사항이 바로 적용됩니다!
+
+---
+
+## Spring Boot 백엔드 개발
+
+`backend/`는 별도 Vercel 프로젝트의 루트 디렉터리로 사용할 수 있는 백엔드 초기 구성입니다. **관리자 로그인, 데이터 관리 API, 프론트엔드 연동은 아직 구현되지 않았으므로 운영에 배포하지 마세요.**
+
+Java 17 이상과 PostgreSQL이 필요합니다. Gradle은 프로젝트에 포함된 Gradle Wrapper가 준비합니다. 환경 변수 `DATABASE_URL`(JDBC URL), `DATABASE_USERNAME`, `DATABASE_PASSWORD`를 설정한 후 다음 명령으로 실행합니다.
+
+```bash
+cd backend
+./gradlew bootRun
+```
+
+기본 포트는 8080이며 `/actuator/health`에서 상태를 확인할 수 있습니다. DB 비밀번호는 소스코드나 Git에 저장하지 마세요.
+
+IntelliJ IDEA에서는 `backend/`를 Gradle 프로젝트로 열고 Gradle JVM으로 JDK 17 이상을 선택합니다. `HabitusApplication` 실행 설정의 **Environment variables**에 다음 값을 지정한 뒤 실행합니다.
+
+* `DATABASE_URL`: `jdbc:postgresql://localhost:5432/데이터베이스명` 형태의 JDBC URL
+* `DATABASE_USERNAME`: PostgreSQL 사용자 이름
+* `DATABASE_PASSWORD`: 해당 사용자의 비밀번호
+* `PORT`: 선택 사항이며 기본값은 `8080`
+
+PostgreSQL 서버와 데이터베이스는 별도로 준비해야 합니다. 비밀번호를 채팅이나 저장소에 공유하지 마세요.
 
 ---
 

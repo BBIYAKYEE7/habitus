@@ -10,6 +10,10 @@
 
 # production
 /build
+/backend/target
+/backend/build
+/backend/.gradle
+/backend/.idea
 /.next
 /out
 /tsconfig.tsbuildinfo

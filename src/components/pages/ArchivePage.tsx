@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSiteContent } from '../../lib/content';
 
 type ArchiveFile = {
   id: string;
@@ -70,6 +71,17 @@ const translations = {
   },
 };
 
+const youtubeId = (value?: string) => {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    if (url.hostname === 'youtu.be') return url.pathname.slice(1).split('/')[0];
+    return url.searchParams.get('v') ?? url.pathname.split('/').pop() ?? undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 // 아카이브 데이터 구조 개선 (하위 폴더를 없애고 단일 파일 리스트로 통합)
 const archiveData: { folders: ArchiveFolder[] } = {
   folders: [
@@ -101,6 +113,7 @@ const archiveData: { folders: ArchiveFolder[] } = {
 };
 
 const ArchivePage = () => {
+  const remoteContent = useSiteContent();
   const [currentPath, setCurrentPath] = useState<string[]>([]); // [folderId] 형태로 축소
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -140,11 +153,29 @@ const ArchivePage = () => {
   };
 
   // 현재 위치 데이터 구조 변경 (2단계 하위 폴더 제거)
+  const contentData = remoteContent?.archiveVideos?.length
+    ? {
+        folders: [{
+          id: 'archive',
+          name: '🎸 공연 영상',
+          icon: '📁',
+          color: '#e2572d',
+          files: remoteContent.archiveVideos.map((video) => ({
+            id: video.id,
+            name: video.name,
+            artist: video.artist,
+            type: 'video' as const,
+            youtubeId: youtubeId(video.youtubeUrl),
+            drumYoutubeId: youtubeId(video.drumYoutubeUrl),
+          })),
+        }],
+      }
+    : archiveData;
   const getCurrentData = (): CurrentData => {
     if (currentPath.length === 0) {
-      return { type: 'folders', data: archiveData.folders };
+      return { type: 'folders', data: contentData.folders };
     } else if (currentPath.length === 1) {
-      const folder = archiveData.folders.find(f => f.id === currentPath[0]);
+      const folder = contentData.folders.find(f => f.id === currentPath[0]);
       return { type: 'files', data: folder?.files || [], parent: folder };
     }
     return { type: 'folders', data: [] };
@@ -171,7 +202,7 @@ const ArchivePage = () => {
   }, [currentData, searchQuery]);
 
   // 전체 파일 수 계산 수정
-  const totalFiles = archiveData.folders.reduce((acc, folder) => {
+  const totalFiles = contentData.folders.reduce((acc, folder) => {
     return acc + (folder.files?.length || 0);
   }, 0);
 
@@ -194,7 +225,7 @@ const ArchivePage = () => {
     const crumbs: Breadcrumb[] = [{ id: 'home', name: t.home, path: [] }];
     
     if (currentPath.length >= 1) {
-      const folder = archiveData.folders.find(f => f.id === currentPath[0]);
+      const folder = contentData.folders.find(f => f.id === currentPath[0]);
       if (folder) crumbs.push({ id: folder.id, name: folder.name, path: [folder.id] });
     }
     
@@ -281,7 +312,7 @@ const ArchivePage = () => {
             >
               {t.all}
             </button>
-            {archiveData.folders.map(folder => (
+            {contentData.folders.map(folder => (
               <button
                 key={folder.id}
                 className={`filter-btn ${selectedCategory === folder.id ? 'active' : ''}`}

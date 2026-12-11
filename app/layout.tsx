@@ -7,6 +7,7 @@ import '../src/styles/ConcertPopup.css';
 import '../src/styles/RecruitPage.css';
 import '../src/styles/SetlistPage.css';
 import '../src/styles/mobile.css';
+import '../src/styles/AdminPage.css';
 
 export const metadata: Metadata = {
   title: 'Habitus',

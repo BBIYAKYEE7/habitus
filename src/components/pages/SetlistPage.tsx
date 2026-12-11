@@ -17,6 +17,7 @@ import sheImg from '../../setlist_album/she.png';
 import gobackImg from '../../setlist_album/goback.png';
 import untitledImg from '../../setlist_album/untitled.png';
 import { concert2026, tracks2026 } from '../../data/winterConcert2026';
+import { useSiteContent } from '../../lib/content';
 
 const firstSide2026 = tracks2026.slice(0, 7);
 const secondSide2026 = tracks2026.slice(7);
@@ -67,6 +68,7 @@ interface SetlistPageProps {
 }
 
 const SetlistPage = ({ is2026 = false }: SetlistPageProps) => {
+  const remoteContent = useSiteContent();
   const [selectedSide, setSelectedSide] = useState<Side>('A');
   const [currentSongIndex, setCurrentSongIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -83,6 +85,14 @@ const SetlistPage = ({ is2026 = false }: SetlistPageProps) => {
   }, []);
 
   const concert = concert2026[lang];
+  const setlistTracks = Array.isArray(remoteContent?.setlists?.['2026'])
+    ? tracks2026.map((track, index) => {
+        const override = remoteContent?.setlists?.['2026'] as Array<{ song?: string; artist?: string; members?: string }>;
+        return { ...track, ...override[index] };
+      })
+    : tracks2026;
+  const firstRemoteSide = setlistTracks.slice(0, 7);
+  const secondRemoteSide = setlistTracks.slice(7);
   const concertDate = useMemo(() => new Date(is2026 ? concert2026.start : '2025-12-03T20:30:00+09:00'), [is2026]);
 
   // 카운트다운 계산 함수
@@ -118,7 +128,7 @@ const SetlistPage = ({ is2026 = false }: SetlistPageProps) => {
     return () => clearInterval(timer);
   }, [calculateTimeLeft]);
 
-  const setlistPart1: Song[] = is2026 ? firstSide2026 : [
+  const setlistPart1: Song[] = is2026 ? firstRemoteSide : [
     { 
       song: "입춘", 
       artist: "한로로",
@@ -177,7 +187,7 @@ const SetlistPage = ({ is2026 = false }: SetlistPageProps) => {
     }
   ];
 
-  const setlistPart2: Song[] = is2026 ? secondSide2026 : [
+  const setlistPart2: Song[] = is2026 ? secondRemoteSide : [
     { 
       song: "검을 현", 
       artist: "이승윤",
@@ -361,7 +371,7 @@ const SetlistPage = ({ is2026 = false }: SetlistPageProps) => {
                   )}
                   {currentSong.members && <p className="current-song-members">{currentSong.members}</p>}
                   <div className="song-counter">
-                    {currentSongIndex + 1 + (is2026 ? trackOffset : 0)} / {is2026 ? tracks2026.length : currentPlaylist.length}
+                    {currentSongIndex + 1 + (is2026 ? trackOffset : 0)} / {is2026 ? setlistTracks.length : currentPlaylist.length}
                   </div>
                 </div>
               </div>
